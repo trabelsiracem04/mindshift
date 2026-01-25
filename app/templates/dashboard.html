@@ -156,6 +156,24 @@
             <canvas id="anxietyChart"></canvas>
         </div>
 
+        <!-- Anxiety by Gaming Hours -->
+        <div class="chart-container">
+            <div class="chart-title">Average Anxiety Level by Gaming Hours</div>
+            <canvas id="anxietyHoursChart"></canvas>
+        </div>
+
+        <!-- Anxiety by Age -->
+        <div class="chart-container">
+            <div class="chart-title">Average Anxiety Level by Age Group</div>
+            <canvas id="anxietyAgeChart"></canvas>
+        </div>
+
+        <!-- Anxiety by Playstyle -->
+        <div class="chart-container">
+            <div class="chart-title">Anxiety Level by Gaming Playstyle</div>
+            <canvas id="anxietyPlaystyleChart"></canvas>
+        </div>
+
         <!-- Gaming Hours Distribution -->
         <div class="chart-container">
             <div class="chart-title">Weekly Gaming Hours Distribution</div>
@@ -263,6 +281,131 @@
                 plugins: {
                     legend: {
                         position: 'bottom'
+                    }
+                }
+            }
+        });
+
+        // Anxiety by Gaming Hours Chart
+        const anxietyHoursCtx = document.getElementById('anxietyHoursChart').getContext('2d');
+        const anxietyHoursData = {{ stats.anxiety_analysis.anxiety_by_hours | tojson }};
+        new Chart(anxietyHoursCtx, {
+            type: 'line',
+            data: {
+                labels: Object.keys(anxietyHoursData),
+                datasets: [{
+                    label: 'Average Anxiety Score',
+                    data: Object.values(anxietyHoursData),
+                    borderColor: '#dc2626',
+                    backgroundColor: 'rgba(220, 38, 38, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 21,
+                        title: {
+                            display: true,
+                            text: 'GAD-7 Score'
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Gaming Hours per Week'
+                        }
+                    }
+                }
+            }
+        });
+
+        // Anxiety by Age Group Chart
+        const anxietyAgeCtx = document.getElementById('anxietyAgeChart').getContext('2d');
+        const anxietyAgeData = {{ stats.anxiety_analysis.anxiety_by_age | tojson }};
+        new Chart(anxietyAgeCtx, {
+            type: 'bar',
+            data: {
+                labels: Object.keys(anxietyAgeData),
+                datasets: [{
+                    label: 'Average Anxiety Score',
+                    data: Object.values(anxietyAgeData),
+                    backgroundColor: ['#ef4444', '#f97316', '#f59e0b', '#eab308', '#84cc16']
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 21,
+                        title: {
+                            display: true,
+                            text: 'GAD-7 Score'
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Age Group'
+                        }
+                    }
+                }
+            }
+        });
+
+        // Anxiety by Playstyle Chart
+        const anxietyPlaystyleCtx = document.getElementById('anxietyPlaystyleChart').getContext('2d');
+        const anxietyPlaystyleData = {{ stats.anxiety_analysis.anxiety_by_playstyle | tojson }};
+        new Chart(anxietyPlaystyleCtx, {
+            type: 'bar',
+            data: {
+                labels: Object.keys(anxietyPlaystyleData).map(k => k.length > 30 ? k.substring(0, 30) + '...' : k),
+                datasets: [{
+                    label: 'Average Anxiety Score',
+                    data: Object.values(anxietyPlaystyleData),
+                    backgroundColor: '#8b5cf6'
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        max: 21,
+                        title: {
+                            display: true,
+                            text: 'GAD-7 Score'
+                        }
+                    },
+                    y: {
+                        title: {
+                            display: true,
+                            text: 'Playstyle'
+                        }
                     }
                 }
             }

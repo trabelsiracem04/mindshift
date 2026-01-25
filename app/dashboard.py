@@ -7,6 +7,32 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DATA_PATH = PROJECT_ROOT / "data" / "raw" / "GamingStudy_data.csv"
 
+def _get_anxiety_by_hours(df):
+    """Calculate average anxiety level for different gaming hour ranges."""
+    hours_bins = [0, 10, 20, 30, 40, 50, 100]
+    hours_labels = ['0-10h', '10-20h', '20-30h', '30-40h', '40-50h', '50+h']
+    df_copy = df.copy()
+    df_copy['hours_category'] = pd.cut(df_copy['Hours'], bins=hours_bins, labels=hours_labels, include_lowest=True)
+    
+    result = df_copy.groupby('hours_category', observed=True)['GAD_T'].mean().round(2).to_dict()
+    return {str(k): float(v) for k, v in result.items()}
+
+def _get_anxiety_by_age(df):
+    """Calculate average anxiety level for different age groups."""
+    age_bins = [0, 18, 25, 30, 35, 100]
+    age_labels = ['<18', '18-24', '25-29', '30-34', '35+']
+    df_copy = df.copy()
+    df_copy['age_category'] = pd.cut(df_copy['Age'], bins=age_bins, labels=age_labels, include_lowest=True)
+    
+    result = df_copy.groupby('age_category', observed=True)['GAD_T'].mean().round(2).to_dict()
+    return {str(k): float(v) for k, v in result.items()}
+
+def _get_anxiety_by_playstyle(df):
+    """Calculate average anxiety level for top playstyles."""
+    top_playstyles = df['Playstyle'].value_counts().head(5).index
+    result = df[df['Playstyle'].isin(top_playstyles)].groupby('Playstyle')['GAD_T'].mean().round(2).to_dict()
+    return {str(k): float(v) for k, v in result.items()}
+
 def get_dataset_statistics():
     """
     Calculate key statistics from the dataset.
@@ -50,6 +76,13 @@ def get_dataset_statistics():
                 "low": int(((df['GAD_T'] <= 4).sum() / len(df)) * 100),
                 "moderate": int((((df['GAD_T'] > 4) & (df['GAD_T'] <= 9)).sum() / len(df)) * 100),
                 "high": int(((df['GAD_T'] > 9).sum() / len(df)) * 100),
+            },
+            "anxiety_analysis": {
+                "anxiety_by_hours": _get_anxiety_by_hours(df),
+                "anxiety_by_age": _get_anxiety_by_age(df),
+                "anxiety_by_playstyle": _get_anxiety_by_playstyle(df),
+                "avg_anxiety_score": round(df['GAD_T'].mean(), 2),
+                "anxiety_score_range": f"{df['GAD_T'].min()}-{df['GAD_T'].max()}",
             },
             "key_insights": {
                 "high_anxiety_gamers": int((df['GAD_T'] > 9).sum()),

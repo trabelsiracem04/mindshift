@@ -1,0 +1,14 @@
+Hours
+Age
+earnings_I play mostly for fun but earn a little on the side (tournament winnings, streaming, etc)
+whyplay_improving
+whyplay_relaxing
+whyplay_winning
+Gender_Male
+Work_Student at college / university
+Work_Student at school
+Work_Unemployed / between jobs
+Degree_High school diploma (or equivalent)
+Degree_Master (or equivalent)
+Degree_Ph.D., Psy. D., MD (or equivalent)
+Playstyle_Singleplayer

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GameCalm AI - Gaming & Mental Well-being</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>🎮 GameCalm AI</h1>
+        <p>Understanding gaming patterns & mental well-being</p>
+    </header>
+
+    <main>
+        <div class="card">
+            <h2>Share Your Gaming Profile</h2>
+            <p>Answer a few questions to get insights about your gaming habits and well-being.</p>
+            
+            <form id="predictionForm">
+                <label for="hours">
+                    <strong>Gaming Hours per Week:</strong>
+                    <input type="number" id="hours" name="Hours" min="0" max="112" step="0.5" required value="10">
+                </label>
+
+                <label for="age">
+                    <strong>Age:</strong>
+                    <input type="number" id="age" name="Age" min="13" max="100" step="1" required value="25">
+                </label>
+
+                <label for="gender">
+                    <strong>Gender:</strong>
+                    <select id="gender" name="Gender" required>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                    </select>
+                </label>
+
+                <label for="playstyle">
+                    <strong>Play Style:</strong>
+                    <select id="playstyle" name="Playstyle" required>
+                        <option value="Singleplayer">Singleplayer</option>
+                        <option value="Multiplayer - online - with real life friends">Multiplayer - with friends</option>
+                        <option value="Multiplayer - online - with strangers">Multiplayer - with strangers</option>
+                        <option value="Multiplayer - online - with online acquaintances or teammates">Multiplayer - with team</option>
+                    </select>
+                </label>
+
+                <label for="earnings">
+                    <strong>Gaming Earnings:</strong>
+                    <select id="earnings" name="earnings" required>
+                        <option value="I play for fun">I play for fun</option>
+                        <option value="I play mostly for fun but earn a little on the side (tournament winnings, streaming, etc)">I earn a little on the side</option>
+                    </select>
+                </label>
+
+                <label for="whyplay">
+                    <strong>Why do you play?</strong>
+                    <select id="whyplay" name="whyplay" required>
+                        <option value="having fun">Having fun</option>
+                        <option value="improving">Improving skills</option>
+                        <option value="winning">Winning</option>
+                        <option value="relaxing">Relaxing</option>
+                    </select>
+                </label>
+
+                <label for="work">
+                    <strong>Employment Status:</strong>
+                    <select id="work" name="Work" required>
+                        <option value="Employed">Employed</option>
+                        <option value="Student at college / university">Student at college/university</option>
+                        <option value="Student at school">Student at school</option>
+                        <option value="Unemployed / between jobs">Unemployed/between jobs</option>
+                    </select>
+                </label>
+
+                <label for="degree">
+                    <strong>Education Level:</strong>
+                    <select id="degree" name="Degree" required>
+                        <option value="Bachelor">Bachelor's degree</option>
+                        <option value="High school diploma (or equivalent)">High school diploma</option>
+                        <option value="Master´(or equivalent)">Master's degree</option>
+                        <option value="Ph.D., Psy. D., MD (or equivalent)">Ph.D./MD</option>
+                    </select>
+                </label>
+
+                <label for="streams">
+                    <strong>Do you stream?</strong>
+                    <select id="streams" name="streams" required>
+                        <option value="0">No</option>
+                        <option value="1">Yes</option>
+                    </select>
+                </label>
+
+                <label for="narcissism">
+                    <strong>Narcissism Score (0-40):</strong>
+                    <input type="number" id="narcissism" name="Narcissism" min="0" max="40" step="1" required value="15">
+                    <small>Self-assessment of narcissistic traits (15 = average)</small>
+                </label>
+
+                <label for="spin">
+                    <strong>Social Anxiety Score (SPIN_T: 0-68):</strong>
+                    <input type="number" id="spin" name="SPIN_T" min="0" max="68" step="1" required value="10">
+                    <small>Social Phobia Inventory Total Score</small>
+                </label>
+
+                <label for="swl">
+                    <strong>Life Satisfaction Score (SWL_T: 5-35):</strong>
+                    <input type="number" id="swl" name="SWL_T" min="5" max="35" step="1" required value="20">
+                    <small>Satisfaction With Life Total Score</small>
+                </label>
+
+                <button type="submit">Get My Profile</button>
+            </form>
+
+            <div id="results" style="display: none; margin-top: 30px;">
+                <h3>Your Results</h3>
+                <div id="anxietyResult" class="result-card"></div>
+                <div id="profileResult" class="result-card"></div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>
+            ⚠️ Informational only. Not a diagnosis. No medical advice.
+        </p>
+    </footer>
+
+    <script>
+        document.getElementById('predictionForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = {
+                Hours: parseFloat(document.getElementById('hours').value),
+                Age: parseInt(document.getElementById('age').value),
+                Gender: document.getElementById('gender').value,
+                Playstyle: document.getElementById('playstyle').value,
+                earnings: document.getElementById('earnings').value,
+                whyplay: document.getElementById('whyplay').value,
+                Work: document.getElementById('work').value,
+                Degree: document.getElementById('degree').value,
+                streams: parseInt(document.getElementById('streams').value),
+                Narcissism: parseInt(document.getElementById('narcissism').value),
+                SPIN_T: parseFloat(document.getElementById('spin').value),
+                SWL_T: parseFloat(document.getElementById('swl').value)
+            };
+
+            try {
+                // Get anxiety prediction
+                const anxietyResponse = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(formData)
+                });
+                const anxietyData = await anxietyResponse.json();
+
+                // Get profile prediction
+                const profileResponse = await fetch('/profile', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(formData)
+                });
+                const profileData = await profileResponse.json();
+
+                // Display results
+                document.getElementById('anxietyResult').innerHTML = `
+                    <h4>Anxiety Level Prediction</h4>
+                    <p class="big">${anxietyData.anxiety_band || 'N/A'}</p>
+                    ${anxietyData.confidence ? `<p>Confidence: ${(anxietyData.confidence * 100).toFixed(1)}%</p>` : ''}
+                    <p class="explain">${anxietyData.explanation || ''}</p>
+                    <p class="disclaimer">${anxietyData.disclaimer || ''}</p>
+                `;
+
+                document.getElementById('profileResult').innerHTML = `
+                    <h4>Gamer Lifestyle Profile</h4>
+                    <p class="big">${profileData.profile_name || 'N/A'}</p>
+                    <p>${profileData.profile_description || ''}</p>
+                    <p class="disclaimer">${profileData.disclaimer || ''}</p>
+                `;
+
+                document.getElementById('results').style.display = 'block';
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Results</h2>
+
+<div class="card">
+    <h3>Anxiety Likelihood</h3>
+    <p class="big">{{ result.anxiety_band }}</p>
+    <p>Confidence: {{ result.confidence }}</p>
+    <p class="explain">
+        Based on patterns observed in similar users.
+        This is not a diagnosis.
+    </p>
+</div>
+
+<div class="card">
+    <h3>Gamer Lifestyle Profile</h3>
+    <p class="big">{{ result.profile_name }}</p>
+    <p>{{ result.profile_description }}</p>
+</div>
+
+<div class="disclaimer">
+    <p>
+        ⚠️ This tool provides informational insights only.
+        It does not provide medical or psychological advice.
+    </p>
+</div>
+
+<a href="/">← Try another input</a>
+
+{% endblock %}

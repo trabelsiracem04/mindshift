@@ -1,0 +1,11 @@
+{
+  "model_type": "Gradient Boosting",
+  "test_accuracy": 0.6143719144267691,
+  "n_features": 18,
+  "n_samples": 12148,
+  "target_classes": [
+    "HIGH",
+    "LOW",
+    "MID"
+  ]
+}

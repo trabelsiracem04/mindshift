@@ -47,7 +47,7 @@ class DataLoader:
                 
             
             
-            print(f"✓ Data loaded successfully from {self.file_path}")
+            print(f"[OK] Data loaded successfully from {self.file_path}")
             print(f"  Shape: {df.shape}")
             print(f"  Columns: {list(df.columns)}")
             

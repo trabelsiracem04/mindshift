@@ -56,7 +56,7 @@ def train_clustering_model():
         print(f"    Warning: Could not generate plots: {e}")
     
     # Fit with chosen number of clusters
-    n_clusters = 4  # Based on your cluster_names.json
+    n_clusters = 3  # Set to 3 clusters
     clusterer.fit(n_clusters=n_clusters)
     
     # 3. Analyze and label clusters
@@ -77,46 +77,8 @@ def train_clustering_model():
     joblib.dump(clusterer.scaler, scaler_path)
     print(f"    ✓ Saved scaler to {scaler_path}")
     
-    # Create cluster names mapping with detailed descriptions
-    cluster_names_mapping = {}
-    for cluster_id in sorted(clusterer.df_selected['Cluster'].unique()):
-        cluster_data = clusterer.df_selected[clusterer.df_selected['Cluster'] == cluster_id]
-        
-        # Get characteristics
-        avg_hours = cluster_data['Hours'].mean() if 'Hours' in cluster_data.columns else 0
-        
-        # Determine playstyle (most common)
-        playstyle_cols = [col for col in cluster_data.columns if col.startswith('Playstyle_')]
-        playstyle = "Mixed"
-        if playstyle_cols:
-            max_col = max(playstyle_cols, key=lambda col: cluster_data[col].sum())
-            playstyle = max_col.replace('Playstyle_', '')
-        
-        # Create descriptive labels based on analysis
-        if avg_hours > 25:
-            if 'Solo' in playstyle or 'Singleplayer' in playstyle:
-                name = "Solo Night Grinders"
-                description = "Players who spend long hours gaming alone with limited social interaction."
-            else:
-                name = "Competitive High-Engagers"
-                description = "Highly engaged players focused on competitive gaming experiences."
-        elif avg_hours > 15:
-            name = "Social Co-op Balancers"
-            description = "Gamers who balance playtime with social interaction and collaborative play."
-        else:
-            name = "Casual Relaxed Players"
-            description = "Light, casual gamers who play occasionally and show balanced life satisfaction."
-        
-        cluster_names_mapping[str(cluster_id)] = {
-            "name": name,
-            "description": description
-        }
-    
-    # Save cluster names
-    cluster_names_path = MODELS_DIR / "cluster_names.json"
-    with open(cluster_names_path, 'w', encoding='utf-8') as f:
-        json.dump(cluster_names_mapping, f, indent=2, ensure_ascii=False)
-    print(f"    ✓ Saved cluster names to {cluster_names_path}")
+    # Note: cluster_names.json is kept as-is (not overwritten)
+    print(f"    ✓ Keeping existing cluster names in models/cluster_names.json")
     
     # Save feature columns used for clustering
     feature_cols_path = MODELS_DIR / "cluster_features.txt"
@@ -132,10 +94,8 @@ def train_clustering_model():
     print("\n" + "=" * 70)
     print("✓ CLUSTERING MODEL TRAINING COMPLETE")
     print("=" * 70)
-    print(f"\nCluster Profiles:")
-    for cluster_id, info in cluster_names_mapping.items():
-        print(f"  Cluster {cluster_id}: {info['name']}")
-        print(f"    → {info['description']}")
+    print(f"\nTrained with {n_clusters} clusters")
+    print(f"Using existing cluster names from models/cluster_names.json")
     
     return clusterer
 

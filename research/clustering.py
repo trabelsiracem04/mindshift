@@ -36,7 +36,7 @@ class KMeansClustering:
         Select specific features for clustering.
         Features: Hours, Age, earnings, whyplay, Gender, Work, Degree, Playstyle
         """
-        print("\n Selecting features for clustering...")
+        print("\nSelecting features for clustering...")
         
         # Features to select (handle different naming conventions)
         feature_names = ['Hours', 'Age', 'earnings', 'whyplay', 'Gender', 'Work', 'Degree', 'Playstyle']
@@ -284,7 +284,6 @@ class KMeansClustering:
         self.load_data()
         self.select_features()
         self.scale_features()
-        self.find_optimal_k()
         self.fit(n_clusters=n_clusters)
         self.analyze_clusters()
         self.label_clusters()

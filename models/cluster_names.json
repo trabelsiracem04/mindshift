@@ -1,18 +1,14 @@
 {
   "0": {
-    "name": "Social Co-op Balancers",
-    "description": "Gamers who balance playtime with social interaction and collaborative play."
+    "name": "focused players",
+    "description": "Players who dedicate significant time to gaming."
   },
   "1": {
-    "name": "Solo Night Grinders",
-    "description": "Players who spend long hours gaming alone with limited social interaction."
+    "name": "college gamers",
+    "description": "Students who engage in gaming alongside their academic pursuits."
   },
   "2": {
-    "name": "Social Co-op Balancers",
-    "description": "Gamers who balance playtime with social interaction and collaborative play."
-  },
-  "3": {
-    "name": "Social Co-op Balancers",
-    "description": "Gamers who balance playtime with social interaction and collaborative play."
+    "name": "young students",
+    "description": "Younger individuals who are primarily students and enjoy gaming."
   }
 }

@@ -114,9 +114,11 @@
             </form>
 
             <div id="results" style="display: none; margin-top: 30px;">
-                <h3>Your Results</h3>
+                <h3>Your Complete Analysis</h3>
+                
                 <div id="anxietyResult" class="result-card"></div>
                 <div id="profileResult" class="result-card"></div>
+                <div id="recommendationsResult" class="result-card"></div>
             </div>
         </div>
     </main>
@@ -147,39 +149,81 @@
             };
 
             try {
-                // Get anxiety prediction
-                const anxietyResponse = await fetch('/predict', {
+                // Get complete analysis in one call
+                const response = await fetch('/complete-analysis', {
                     method: 'POST',
                     headers: {'Content-Type': 'application/json'},
                     body: JSON.stringify(formData)
                 });
-                const anxietyData = await anxietyResponse.json();
+                const data = await response.json();
 
-                // Get profile prediction
-                const profileResponse = await fetch('/profile', {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify(formData)
-                });
-                const profileData = await profileResponse.json();
+                if (response.ok) {
+                    // Display anxiety results
+                    const anxiety = data.anxiety_prediction;
+                    document.getElementById('anxietyResult').innerHTML = `
+                        <h4>🧠 Anxiety Level Assessment</h4>
+                        <p class="big">${anxiety.anxiety_band || 'N/A'}</p>
+                        ${anxiety.confidence ? `<p><strong>Confidence:</strong> ${(anxiety.confidence * 100).toFixed(1)}%</p>` : ''}
+                        <p class="explain">${anxiety.explanation || ''}</p>
+                        <p class="disclaimer">${anxiety.disclaimer || ''}</p>
+                    `;
 
-                // Display results
-                document.getElementById('anxietyResult').innerHTML = `
-                    <h4>Anxiety Level Prediction</h4>
-                    <p class="big">${anxietyData.anxiety_band || 'N/A'}</p>
-                    ${anxietyData.confidence ? `<p>Confidence: ${(anxietyData.confidence * 100).toFixed(1)}%</p>` : ''}
-                    <p class="explain">${anxietyData.explanation || ''}</p>
-                    <p class="disclaimer">${anxietyData.disclaimer || ''}</p>
-                `;
+                    // Display profile results
+                    const profile = data.profile_prediction;
+                    document.getElementById('profileResult').innerHTML = `
+                        <h4>🎮 Gamer Lifestyle Profile</h4>
+                        <p class="big">${profile.profile_name || 'N/A'}</p>
+                        <p>${profile.profile_description || ''}</p>
+                        <p class="disclaimer">${profile.disclaimer || ''}</p>
+                    `;
 
-                document.getElementById('profileResult').innerHTML = `
-                    <h4>Gamer Lifestyle Profile</h4>
-                    <p class="big">${profileData.profile_name || 'N/A'}</p>
-                    <p>${profileData.profile_description || ''}</p>
-                    <p class="disclaimer">${profileData.disclaimer || ''}</p>
-                `;
+                    // Display recommendations
+                    const recs = data.recommendations;
+                    let recsHTML = `
+                        <h4>💡 Personalized Recommendations</h4>
+                        
+                        <div style="margin-top: 20px;">
+                            <h5 style="color: #667eea; margin-bottom: 10px;">🎯 Gaming Guidance</h5>
+                            <ul style="line-height: 1.8;">
+                                <li><strong>Optimal Weekly Hours:</strong> ${recs.gaming_guidance.optimal_weekly_hours}</li>
+                                <li><strong>Session Duration:</strong> ${recs.gaming_guidance.session_duration}</li>
+                                <li><strong>Break Schedule:</strong> ${recs.gaming_guidance.break_schedule}</li>
+                                <li><strong>Recommended Games:</strong> ${recs.gaming_guidance.game_type_suggestion}</li>
+                            </ul>
+                        </div>
 
-                document.getElementById('results').style.display = 'block';
+                        <div style="margin-top: 20px;">
+                            <h5 style="color: #667eea; margin-bottom: 10px;">📊 Wellness Indicators</h5>
+                            <ul style="line-height: 1.8;">
+                                <li><strong>Burnout Risk:</strong> <span style="color: ${recs.wellness_indicators.burnout_risk === 'High' ? '#dc2626' : '#16a34a'}">${recs.wellness_indicators.burnout_risk}</span></li>
+                                <li><strong>Playstyle Alignment:</strong> ${recs.wellness_indicators.playstyle_alignment}</li>
+                                <li><strong>Toxicity Tolerance:</strong> ${recs.wellness_indicators.toxicity_tolerance_score}</li>
+                                <li><strong>Task Completion:</strong> ${recs.wellness_indicators.task_completion_likelihood}</li>
+                            </ul>
+                        </div>
+
+                        <div style="margin-top: 20px;">
+                            <h5 style="color: #667eea; margin-bottom: 10px;">🌟 Personalized Tips</h5>
+                            <p><strong>Social Gaming:</strong> ${recs.personalized_tips.social_gaming}</p>
+                            
+                            <p style="margin-top: 10px;"><strong>Mental Health Advice:</strong></p>
+                            <ul style="line-height: 1.8;">
+                                ${recs.personalized_tips.mental_health_advice.map(tip => `<li>${tip}</li>`).join('')}
+                            </ul>
+                            
+                            <p style="margin-top: 10px;"><strong>Recommended Activities:</strong></p>
+                            <ul style="line-height: 1.8;">
+                                ${recs.personalized_tips.alternative_activities.map(activity => `<li>${activity}</li>`).join('')}
+                            </ul>
+                        </div>
+                    `;
+                    document.getElementById('recommendationsResult').innerHTML = recsHTML;
+
+                    document.getElementById('results').style.display = 'block';
+                    document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+                } else {
+                    alert('Error: ' + (data.error || 'Unknown error occurred'));
+                }
             } catch (error) {
                 alert('Error: ' + error.message);
             }

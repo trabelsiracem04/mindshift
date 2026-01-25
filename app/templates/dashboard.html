@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - GameCalm AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+            margin: 10px 0;
+        }
+        
+        .stat-label {
+            font-size: 0.9em;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .chart-container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+        
+        .chart-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #1e293b;
+            margin-bottom: 20px;
+        }
+        
+        canvas {
+            max-height: 400px;
+        }
+        
+        .info-section {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+        
+        .cluster-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .cluster-item {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .cluster-name {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .nav-buttons {
+            margin-bottom: 30px;
+        }
+        
+        .nav-button {
+            display: inline-block;
+            padding: 12px 24px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            margin-right: 10px;
+            transition: background 0.3s;
+        }
+        
+        .nav-button:hover {
+            background: #5568d3;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>📊 GameCalm AI - Dashboard</h1>
+        <p>Dataset Statistics & Model Performance</p>
+    </header>
+
+    <main class="dashboard-container">
+        <div class="nav-buttons">
+            <a href="/" class="nav-button">← Back to Prediction</a>
+        </div>
+
+        <!-- Key Statistics -->
+        <h2 style="margin-bottom: 20px;">Key Statistics</h2>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total Participants</div>
+                <div class="stat-value">{{ stats.total_participants }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Average Age</div>
+                <div class="stat-value">{{ stats.demographics.avg_age }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Avg Hours/Week</div>
+                <div class="stat-value">{{ stats.gaming_behavior.avg_hours_per_week }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Heavy Gamers (35h+)</div>
+                <div class="stat-value">{{ stats.key_insights.heavy_gamers }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">High Anxiety Players</div>
+                <div class="stat-value" style="color: #dc2626;">{{ stats.key_insights.high_anxiety_gamers }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Streamers</div>
+                <div class="stat-value">{{ stats.gaming_behavior.streamers_percentage }}%</div>
+            </div>
+        </div>
+
+        <!-- Anxiety Distribution -->
+        <div class="chart-container">
+            <div class="chart-title">Anxiety Level Distribution</div>
+            <canvas id="anxietyChart"></canvas>
+        </div>
+
+        <!-- Gaming Hours Distribution -->
+        <div class="chart-container">
+            <div class="chart-title">Weekly Gaming Hours Distribution</div>
+            <canvas id="hoursChart"></canvas>
+        </div>
+
+        <!-- Playstyle Distribution -->
+        <div class="chart-container">
+            <div class="chart-title">Gaming Playstyle Distribution</div>
+            <canvas id="playstyleChart"></canvas>
+        </div>
+
+        <!-- Age Distribution -->
+        <div class="chart-container">
+            <div class="chart-title">Age Group Distribution</div>
+            <canvas id="ageChart"></canvas>
+        </div>
+
+        <!-- Gender Distribution -->
+        <div class="chart-container">
+            <div class="chart-title">Gender Distribution</div>
+            <canvas id="genderChart"></canvas>
+        </div>
+
+        <!-- Cluster Information -->
+        {% if clusters.cluster_info %}
+        <div class="info-section">
+            <h3>Identified Gamer Profiles ({{ clusters.n_clusters }} Clusters)</h3>
+            <div class="cluster-list">
+                {% for cluster_id, info in clusters.cluster_info.items() %}
+                <div class="cluster-item">
+                    <div class="cluster-name">Cluster {{ cluster_id }}: {{ info.name }}</div>
+                    <p>{{ info.description }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Model Performance -->
+        {% if model_perf.model_type %}
+        <div class="info-section">
+            <h3>Model Performance</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 15px;">
+                <div>
+                    <strong>Model Type:</strong> {{ model_perf.model_type }}
+                </div>
+                <div>
+                    <strong>Test Accuracy:</strong> {{ (model_perf.test_accuracy * 100)|round(2) }}%
+                </div>
+                <div>
+                    <strong>Number of Features:</strong> {{ model_perf.n_features }}
+                </div>
+                <div>
+                    <strong>Training Samples:</strong> {{ model_perf.n_samples }}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Key Insights -->
+        <div class="info-section">
+            <h3>🔍 Key Insights</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-top: 20px;">
+                <div style="background: #f0fdf4; padding: 20px; border-radius: 8px; border-left: 4px solid #16a34a;">
+                    <h4 style="color: #16a34a; margin: 0 0 10px 0;">📊 Gaming Patterns</h4>
+                    <p>• Average gaming time: <strong>{{ stats.gaming_behavior.avg_hours_per_week }}h/week</strong></p>
+                    <p>• Heavy gamers (35h+): <strong>{{ stats.key_insights.heavy_gamers }}</strong> players</p>
+                    <p>• Active streamers: <strong>{{ stats.gaming_behavior.streamers_percentage }}%</strong></p>
+                </div>
+                <div style="background: #fef3c7; padding: 20px; border-radius: 8px; border-left: 4px solid #eab308;">
+                    <h4 style="color: #ca8a04; margin: 0 0 10px 0;">🎮 Community Profile</h4>
+                    <p>• Social/Multiplayer gamers: <strong>{{ stats.key_insights.social_gamers }}</strong></p>
+                    <p>• Most popular game: <strong>{{ stats.key_insights.top_game }}</strong></p>
+                    <p>• Age range: <strong>{{ stats.demographics.age_range }}</strong> years</p>
+                </div>
+                <div style="background: #fee2e2; padding: 20px; border-radius: 8px; border-left: 4px solid #dc2626;">
+                    <h4 style="color: #dc2626; margin: 0 0 10px 0;">⚠️ Mental Health Insights</h4>
+                    <p>• High anxiety players: <strong>{{ stats.key_insights.high_anxiety_gamers }}</strong> ({{ stats.anxiety_distribution.high }}%)</p>
+                    <p>• Moderate anxiety: <strong>{{ stats.anxiety_distribution.moderate }}%</strong></p>
+                    <p>• Low anxiety: <strong>{{ stats.anxiety_distribution.low }}%</strong></p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>GameCalm AI Dashboard - Research & Analytics</p>
+    </footer>
+
+    <script>
+        // Anxiety Distribution Chart
+        const anxietyCtx = document.getElementById('anxietyChart').getContext('2d');
+        new Chart(anxietyCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Low Anxiety', 'Moderate Anxiety', 'High Anxiety'],
+                datasets: [{
+                    data: [{{ stats.anxiety_distribution.low }}, {{ stats.anxiety_distribution.moderate }}, {{ stats.anxiety_distribution.high }}],
+                    backgroundColor: ['#16a34a', '#eab308', '#dc2626']
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+
+        // Gaming Hours Distribution Chart
+        const hoursCtx = document.getElementById('hoursChart').getContext('2d');
+        const hoursData = {{ stats.gaming_behavior.hours_distribution | tojson }};
+        new Chart(hoursCtx, {
+            type: 'bar',
+            data: {
+                labels: Object.keys(hoursData),
+                datasets: [{
+                    label: 'Number of Players',
+                    data: Object.values(hoursData),
+                    backgroundColor: '#667eea'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        }
+                    }
+                }
+            }
+        });
+
+        // Playstyle Distribution Chart
+        const playstyleCtx = document.getElementById('playstyleChart').getContext('2d');
+        const playstyleData = {{ stats.gaming_behavior.playstyle_distribution | tojson }};
+        new Chart(playstyleCtx, {
+            type: 'bar',
+            data: {
+                labels: Object.keys(playstyleData).map(k => k.length > 35 ? k.substring(0, 35) + '...' : k),
+                datasets: [{
+                    label: 'Number of Players',
+                    data: Object.values(playstyleData),
+                    backgroundColor: '#f59e0b'
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        }
+                    }
+                }
+            }
+        });
+
+        // Age Distribution Chart
+        const ageCtx = document.getElementById('ageChart').getContext('2d');
+        const ageData = {{ stats.demographics.age_distribution | tojson }};
+        new Chart(ageCtx, {
+            type: 'bar',
+            data: {
+                labels: Object.keys(ageData),
+                datasets: [{
+                    label: 'Number of Players',
+                    data: Object.values(ageData),
+                    backgroundColor: '#10b981'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        }
+                    }
+                }
+            }
+        });
+
+        // Gender Distribution Chart
+        const genderCtx = document.getElementById('genderChart').getContext('2d');
+        const genderData = {{ stats.demographics.gender_distribution | tojson }};
+        new Chart(genderCtx, {
+            type: 'pie',
+            data: {
+                labels: Object.keys(genderData),
+                datasets: [{
+                    data: Object.values(genderData),
+                    backgroundColor: ['#667eea', '#764ba2', '#f093fb', '#4facfe', '#00f2fe']
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

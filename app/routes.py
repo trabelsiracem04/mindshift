@@ -1,12 +1,25 @@
 from flask import Blueprint, jsonify, request, render_template
 from app.inference import predict_anxiety, predict_profile, ModelNotReadyError
 from app.recommendations import get_comprehensive_recommendations, format_recommendations_for_display
+from app.dashboard import get_dataset_statistics, get_cluster_statistics, get_model_performance
 
 main = Blueprint("main", __name__)
 
 @main.route("/", methods=["GET"])
 def index():
     return render_template("index.html")
+
+@main.route("/dashboard", methods=["GET"])
+def dashboard():
+    """Display dashboard with dataset statistics and visualizations."""
+    stats = get_dataset_statistics()
+    clusters = get_cluster_statistics()
+    model_perf = get_model_performance()
+    
+    return render_template("dashboard.html", 
+                         stats=stats, 
+                         clusters=clusters, 
+                         model_perf=model_perf)
 
 @main.route("/health", methods=["GET"])
 def health_check():

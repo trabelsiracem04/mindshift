@@ -108,6 +108,26 @@
         .nav-button:hover {
             background: #5568d3;
         }
+        
+        .insight-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .insight-card {
+            padding: 20px;
+            border-radius: 8px;
+        }
+        
+        .insight-card h4 {
+            margin: 0 0 10px 0;
+        }
+        
+        .insight-card p {
+            margin: 5px 0;
+        }
     </style>
 </head>
 <body>
@@ -237,21 +257,21 @@
         <!-- Key Insights -->
         <div class="info-section">
             <h3>🔍 Key Insights</h3>
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-top: 20px;">
-                <div style="background: #f0fdf4; padding: 20px; border-radius: 8px; border-left: 4px solid #16a34a;">
-                    <h4 style="color: #16a34a; margin: 0 0 10px 0;">📊 Gaming Patterns</h4>
+            <div class="insight-cards">
+                <div class="insight-card" style="background: #f0fdf4; border-left: 4px solid #16a34a;">
+                    <h4 style="color: #16a34a;">📊 Gaming Patterns</h4>
                     <p>• Average gaming time: <strong>{{ stats.gaming_behavior.avg_hours_per_week }}h/week</strong></p>
                     <p>• Heavy gamers (35h+): <strong>{{ stats.key_insights.heavy_gamers }}</strong> players</p>
                     <p>• Active streamers: <strong>{{ stats.gaming_behavior.streamers_percentage }}%</strong></p>
                 </div>
-                <div style="background: #fef3c7; padding: 20px; border-radius: 8px; border-left: 4px solid #eab308;">
-                    <h4 style="color: #ca8a04; margin: 0 0 10px 0;">🎮 Community Profile</h4>
+                <div class="insight-card" style="background: #fef3c7; border-left: 4px solid #eab308;">
+                    <h4 style="color: #ca8a04;">🎮 Community Profile</h4>
                     <p>• Social/Multiplayer gamers: <strong>{{ stats.key_insights.social_gamers }}</strong></p>
                     <p>• Most popular game: <strong>{{ stats.key_insights.top_game }}</strong></p>
                     <p>• Age range: <strong>{{ stats.demographics.age_range }}</strong> years</p>
                 </div>
-                <div style="background: #fee2e2; padding: 20px; border-radius: 8px; border-left: 4px solid #dc2626;">
-                    <h4 style="color: #dc2626; margin: 0 0 10px 0;">⚠️ Mental Health Insights</h4>
+                <div class="insight-card" style="background: #fee2e2; border-left: 4px solid #dc2626;">
+                    <h4 style="color: #dc2626;">⚠️ Mental Health Insights</h4>
                     <p>• High anxiety players: <strong>{{ stats.key_insights.high_anxiety_gamers }}</strong> ({{ stats.anxiety_distribution.high }}%)</p>
                     <p>• Moderate anxiety: <strong>{{ stats.anxiety_distribution.moderate }}%</strong></p>
                     <p>• Low anxiety: <strong>{{ stats.anxiety_distribution.low }}%</strong></p>

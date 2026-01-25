@@ -11,6 +11,25 @@ header {
     text-align: center;
 }
 
+header h1 {
+    margin: 0;
+}
+
+header nav {
+    margin-top: 10px;
+}
+
+header nav a {
+    color: white;
+    text-decoration: none;
+    margin: 0 15px;
+    font-weight: 500;
+}
+
+header nav a:hover {
+    text-decoration: underline;
+}
+
 main {
     padding: 30px;
     max-width: 700px;
@@ -20,20 +39,31 @@ main {
 form label {
     display: block;
     margin-top: 15px;
+    font-weight: 500;
 }
 
-input, select, button {
+input, select {
     width: 100%;
     padding: 8px;
     margin-top: 5px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
 }
 
 button {
+    width: 100%;
     margin-top: 20px;
     background: #2563eb;
     color: white;
     border: none;
     cursor: pointer;
+    padding: 10px;
+    border-radius: 4px;
+    font-size: 1em;
+}
+
+button:hover {
+    background: #1d4ed8;
 }
 
 .card {
@@ -41,11 +71,13 @@ button {
     padding: 20px;
     margin-bottom: 20px;
     border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
 }
 
 .big {
     font-size: 1.4em;
     font-weight: bold;
+    color: #2563eb;
 }
 
 footer {
@@ -53,4 +85,23 @@ footer {
     padding: 15px;
     font-size: 0.9em;
     background: #e5e7eb;
+    margin-top: 40px;
+}
+
+#loading {
+    display: none;
+    text-align: center;
+    margin-top: 20px;
+}
+
+#result {
+    margin-top: 20px;
+}
+
+h2, h3 {
+    color: #1e293b;
+}
+
+ul {
+    line-height: 1.8;
 }
